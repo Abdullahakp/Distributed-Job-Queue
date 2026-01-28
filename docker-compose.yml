@@ -1,0 +1,29 @@
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: djq-redis
+    mem_limit: 256m
+    ports:
+      - "6379:6379"
+
+  job.api:
+    build:
+      context: ./Job.Api
+    container_name: djq-api
+    mem_limit: 512m
+    depends_on:
+      - redis
+    ports:
+      - "5000:8080"
+    environment:
+      - Redis__ConnectionString=redis:6379
+
+  worker.service:
+    build:
+      context: ./Worker.Service
+    container_name: djq-worker
+    mem_limit: 512m
+    depends_on:
+      - redis
+    environment:
+      - Redis__ConnectionString=redis:6379
